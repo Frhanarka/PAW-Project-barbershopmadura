@@ -23,15 +23,15 @@ const Rating = sequelize.define('Rating', {
 }, { tableName: 'rating', timestamps: false });
 
 // Transaksi penjualan yang belum dirating (20 terbaru)
-const getBelumDirating = async () => {
+const getBelumDirating = async (nama) => {
     const sudah = (await Rating.findAll({ attributes: ['penjualanId'], raw: true }))
         .map((r) => r.penjualanId);
 
-    return Penjualan.findAll({
-        where: sudah.length ? { id: { [Op.notIn]: sudah } } : {},
-        order: [['waktu', 'DESC']],
-        limit: 20
-    });
+    const where = {};
+    if (nama) where.nama = nama;
+    if (sudah.length) where.id = { [Op.notIn]: sudah };
+
+    return Penjualan.findAll({ where, order: [['waktu', 'DESC']], limit: 20 });
 };
 
 const sudahDirating = async (penjualanId) =>

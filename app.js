@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const path = require('path');
 const express = require('express');
+const session = require('express-session');
 const config = require('./config');
 const sequelize = require('./config/database');
 
@@ -17,6 +18,7 @@ require('./models/penjualanModel');
 require('./models/reservasiModel');
 require('./models/ratingModel');
 const modelRambut = require('./models/modelrambutModel');
+const userModel = require('./models/userModel');
 
 const app = express();
 
@@ -30,9 +32,23 @@ app.locals.namaToko = config.namaToko;
 
 // Middleware
 app.use(logger);
-app.use(express.static(path.join(__dirname, 'public'))); // untuk foto model rambut di public/img
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
+
+// Sesi login
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'ganti-secret-ini',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 8 } // 8 jam
+}));
+
+// Data pengguna yang sedang login tersedia di semua view sebagai "user"
+app.use((req, res, next) => {
+  res.locals.user = req.session.user || null;
+  next();
+});
 
 // Routes
 app.use('/', routes);
@@ -67,7 +83,7 @@ async function startServer() {
     console.log('Koneksi PostgreSQL berhasil!');
 
     // 2. Membuat tabel jika belum tersedia
-    await sequelize.sync();
+    await sequelize.sync({ alter: false });
     console.log('Struktur tabel berhasil disiapkan!');
 
     // 3. Memasukkan data awal jika tabel masih kosong
@@ -80,7 +96,10 @@ async function startServer() {
       console.log('Data awal model rambut berhasil dimasukkan!');
     }
 
-    // 4. Menjalankan server setelah database siap
+    // 4. Memastikan akun admin ada
+    await userModel.pastikanAdmin();
+
+    // 5. Menjalankan server setelah database siap
     app.listen(config.port, () => {
       console.log(`${config.namaToko} berjalan di http://localhost:${config.port}`);
     });

@@ -21,14 +21,37 @@
         <span class="w-8 h-8 rounded-md bg-gray-800 text-white text-sm font-bold flex items-center justify-center">BM</span>
         <span class="font-bold text-gray-800 tracking-tight"><%= namaToko %></span>
       </a>
-      <ul class="flex items-center gap-6 text-sm">
-        <% [['beranda','/','Beranda'],['antrean','/antrean','Antrean'],['reservasi','/reservasi','Reservasi'],['penjualan','/penjualan','Penjualan'],['rating','/rating','Rating']].forEach(([key, href, label]) => { %>
-          <li>
-            <a href="<%= href %>" class="py-5 inline-block border-b-2 <%= aktif === key ? 'border-gray-800 text-gray-800 font-semibold' : 'border-transparent text-gray-500 hover:text-gray-800' %>"><%= label %></a>
-          </li>
-        <% }) %>
-      </ul>
+
+      <% if (user) { %>
+        <%
+          const menu = [['beranda','/','Beranda'],['antrean','/antrean','Antrean'],['reservasi','/reservasi','Reservasi']];
+          if (user.role === 'admin') menu.push(['penjualan','/penjualan','Penjualan']);
+          menu.push(['rating','/rating','Rating'],['model','/model','Model Rambut']);
+        %>
+        <div class="flex items-center gap-6">
+          <ul class="flex items-center gap-6 text-sm">
+            <% menu.forEach(([key, href, label]) => { %>
+              <li>
+                <a href="<%= href %>" class="py-5 inline-block border-b-2 <%= aktif === key ? 'border-gray-800 text-gray-800 font-semibold' : 'border-transparent text-gray-500 hover:text-gray-800' %>"><%= label %></a>
+              </li>
+            <% }) %>
+          </ul>
+          <div class="flex items-center gap-3 text-sm border-l border-gray-200 pl-6">
+            <span class="text-gray-800 font-semibold"><%= user.nama %></span>
+            <span class="text-xs rounded-full border border-gray-200 px-2 py-0.5 text-gray-500"><%= user.role === 'admin' ? 'Admin' : 'Pelanggan' %></span>
+            <form method="POST" action="/logout">
+              <button class="text-gray-500 hover:text-gray-800">Keluar</button>
+            </form>
+          </div>
+        </div>
+      <% } %>
     </nav>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-6
+  <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-10">
+    <% if (pesan) { %>
+      <div class="mb-8 rounded-lg border px-4 py-3 text-sm flex items-start gap-3 <%= pesan.tipe === 'galat' ? 'border-gray-400 bg-gray-100 text-gray-800' : 'border-gray-200 bg-gray-50 text-gray-700' %>">
+        <span class="font-bold text-gray-800"><%= pesan.tipe === 'galat' ? 'Perhatian' : 'Berhasil' %></span>
+        <span><%= pesan.teks %></span>
+      </div>
+    <% } %>

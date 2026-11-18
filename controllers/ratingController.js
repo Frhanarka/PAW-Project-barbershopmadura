@@ -14,7 +14,10 @@ const aman = (fn) => (req, res, next) =>
 
 // GET /rating
 const rating = async (req, res) => {
-    const belum = await ratingModel.getBelumDirating();
+    const user = req.session.user;
+
+    // Hanya pelanggan yang punya pilihan layanan untuk dirating (miliknya sendiri)
+    const belum = user.role === 'pelanggan' ? await ratingModel.getBelumDirating(user.nama) : [];
     const data = await ratingModel.getAll();
     const jumlah = data.length;
     const rata = jumlah
@@ -32,7 +35,7 @@ const rating = async (req, res) => {
     });
 };
 
-// POST /rating
+// POST /rating (hanya pelanggan, dijaga di route)
 const beriRating = async (req, res) => {
     const penjualanId = Number(req.body.penjualanId);
     const bintang = Number(req.body.bintang);
@@ -46,6 +49,10 @@ const beriRating = async (req, res) => {
 
     if (!transaksi) {
         return kembali(res, '/rating', 'Data layanan tidak ditemukan.', 'galat');
+    }
+
+    if (transaksi.nama !== req.session.user.nama) {
+        return kembali(res, '/rating', 'Layanan ini bukan milikmu.', 'galat');
     }
 
     if (await ratingModel.sudahDirating(penjualanId)) {
@@ -63,17 +70,7 @@ const beriRating = async (req, res) => {
     kembali(res, '/rating', 'Terima kasih, rating kamu sudah tersimpan.');
 };
 
-// POST /rating/:id/hapus
-const hapusRating = async (req, res) => {
-    if (!(await ratingModel.hapus(req.params.id))) {
-        return kembali(res, '/rating', 'Data rating tidak ditemukan.', 'galat');
-    }
-
-    kembali(res, '/rating', 'Rating berhasil dihapus.');
-};
-
 module.exports = {
     rating: aman(rating),
-    beriRating: aman(beriRating),
-    hapusRating: aman(hapusRating)
+    beriRating: aman(beriRating)
 };
