@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1796223802152" clover="3.2.0">
-  <project timestamp="1796223802153" name="All files">
+<coverage generated="1796224918253" clover="3.2.0">
+  <project timestamp="1796224918254" name="All files">
     <metrics statements="481" coveredstatements="256" conditionals="201" coveredconditionals="7" methods="101" coveredmethods="17" elements="783" coveredelements="280" complexity="0" loc="481" ncloc="481" packages="7" files="25" classes="25"/>
     <package name="barbershop-madura">
       <metrics statements="56" coveredstatements="36" conditionals="12" coveredconditionals="4" methods="4" coveredmethods="1"/>
